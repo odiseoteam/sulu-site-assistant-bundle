@@ -22,8 +22,17 @@ $_SERVER['APP_ENV'] = $_ENV['APP_ENV'] = 'test';
 // mapping; Sulu's own come from the mapping, as sulu:build does. The unit suite needs no database.
 /** @var list<string> $arguments */
 $arguments = $_SERVER['argv'] ?? [];
-$suites = \implode(' ', $arguments);
-if (!\str_contains($suites, 'unit') || \str_contains($suites, 'integration') || \str_contains($suites, 'functional')) {
+// Only the --testsuite values count: the runner's own path ("phpunit") says "unit" too.
+$suites = [];
+foreach ($arguments as $index => $argument) {
+    if ('--testsuite' === $argument) {
+        $argument .= '=' . ($arguments[$index + 1] ?? '');
+    }
+    if (\str_starts_with($argument, '--testsuite=')) {
+        \array_push($suites, ...\explode(',', \substr($argument, \strlen('--testsuite='))));
+    }
+}
+if (['unit'] !== \array_values(\array_unique($suites))) {
     $kernel = new Kernel('test', false, SuluKernel::CONTEXT_ADMIN);
     $application = new Application($kernel);
     $application->setAutoExit(false);
