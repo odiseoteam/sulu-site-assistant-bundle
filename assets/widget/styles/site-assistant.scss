@@ -65,6 +65,15 @@
   // The launcher's distance to the window's corner. A site raises it over its own fixed bars.
   --sa-launcher-right: 28px;
   --sa-launcher-bottom: 28px;
+  // The launcher's colors: a dark pill that stands out on a light page without competing with
+  // its buttons, the icon in a white badge. For a light one, set the background and the border to
+  // the paper and the line, the hover to the bone, and the text to the secondary ink.
+  --sa-launcher-bg: var(--sa-ink);
+  --sa-launcher-bg-hover: color-mix(in srgb, var(--sa-ink) 85%, #fff);
+  --sa-launcher-ink: color-mix(in srgb, #fff 82%, var(--sa-ink));
+  --sa-launcher-border: var(--sa-ink);
+  --sa-launcher-badge-bg: var(--sa-paper);
+  --sa-launcher-badge-ink: var(--sa-ink);
 }
 
 $agent-mobile: 767.98px;
@@ -87,33 +96,43 @@ $agent-mobile: 767.98px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 18px 10px 12px;
-  border: 1px solid var(--sa-line);
+  // Wide like a field to type in; on a phone it takes the label's width (see below).
+  min-width: 280px;
+  min-height: 48px;
+  padding: 3px 20px 3px 3px;
+  border: 1px solid var(--sa-launcher-border);
   border-radius: var(--sa-radius-pill);
-  background: var(--sa-paper);
-  color: var(--sa-ink);
+  background: var(--sa-launcher-bg);
+  color: var(--sa-launcher-ink);
   font: inherit;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  box-shadow: 0 8px 24px rgba(27, 27, 27, 0.14), 0 1px 3px rgba(27, 27, 27, 0.08);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  box-shadow: var(--sa-shadow-md), var(--sa-shadow-xs);
   cursor: pointer;
-  transition: transform var(--sa-dur-base) var(--sa-ease), box-shadow var(--sa-dur-base) var(--sa-ease),
-    padding var(--sa-dur-slow) var(--sa-ease), gap var(--sa-dur-slow) var(--sa-ease);
+  transition: background-color var(--sa-dur-fast) var(--sa-ease), padding var(--sa-dur-slow) var(--sa-ease),
+    gap var(--sa-dur-slow) var(--sa-ease), min-width var(--sa-dur-slow) var(--sa-ease);
 
-  &:hover { transform: translateY(-1px); box-shadow: 0 12px 30px rgba(27, 27, 27, 0.18), 0 1px 3px rgba(27, 27, 27, 0.08); }
-  &:focus-visible { outline: none; box-shadow: var(--sa-shadow-focus), 0 8px 24px rgba(27, 27, 27, 0.14); }
+  &:hover { background: var(--sa-launcher-bg-hover); }
+  &:focus-visible { outline: none; box-shadow: var(--sa-shadow-focus), var(--sa-shadow-md); }
   &[aria-expanded="true"] { display: none; }
 }
 
-// The site's mark (`launcher_icon.html.twig`) fills this box.
+// The badge holds `launcher_icon.html.twig`: the assistant's icon, or the site's. It keeps its own
+// background on hover.
 .agent-widget__launcher-icon {
   display: grid;
   place-items: center;
-  flex: 0 0 26px;
-  width: 26px;
-  height: 26px;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--sa-line);
+  border-radius: 50%;
+  background: var(--sa-launcher-badge-bg);
+  color: var(--sa-launcher-badge-ink);
+  transition: border-color var(--sa-dur-slow) var(--sa-ease);
 
-  > svg, > img { display: block; width: 100%; height: 100%; }
+  > svg, > img { display: block; width: 24px; height: 24px; }
   > svg { fill: currentColor; }
 }
 
@@ -126,11 +145,14 @@ $agent-mobile: 767.98px;
   > span { min-width: 0; overflow: hidden; white-space: nowrap; }
 }
 
-// Folded, only the icon: the label would keep covering the page.
+// Folded, one circle: the badge fills the button and drops its own ring. Only on a phone, while
+// the reader scrolls down.
 .agent-widget__launcher.is-folded {
   gap: 0;
-  padding: 10px;
+  min-width: 0;
+  padding: 3px;
 
+  .agent-widget__launcher-icon { border-color: transparent; }
   .agent-widget__launcher-label { grid-template-columns: 0fr; opacity: 0; }
 }
 
@@ -141,7 +163,7 @@ $agent-mobile: 767.98px;
   to { opacity: 1; transform: none; }
 }
 
-// A speech bubble over the launcher, its tail on the folded icon and the X on its corner.
+// A speech bubble over the launcher, its tail toward the button and the X on its corner.
 .agent-widget__nudge {
   position: absolute;
   right: 0;
@@ -1072,6 +1094,9 @@ $tile-width: 168px;
     --sa-launcher-right: 16px;
     --sa-launcher-bottom: 16px;
   }
+
+  // The label's width: a field-wide pill would cover the page.
+  .agent-widget__launcher { min-width: 0; }
 
   // The whole screen: there is no page left to see beside it. It rises from the bottom edge.
   .agent-widget__panel {

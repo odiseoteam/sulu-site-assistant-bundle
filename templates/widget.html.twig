@@ -52,7 +52,9 @@
     <button type="button" class="agent-widget__launcher" data-site-assistant-target="launcher"
             data-action="site-assistant#toggle" aria-expanded="false" aria-controls="site-assistant-panel">
         <span class="agent-widget__launcher-icon">{% include '@OdiseoSuluSiteAssistant/launcher_icon.html.twig' %}</span>
-        <span class="agent-widget__launcher-label"><span>{{ (prefix ~ 'widget.launcher')|trans({}, 'messages', locale) }}</span></span>
+        <span class="agent-widget__launcher-label"><span>{{ assistant_name
+            ? (prefix ~ 'widget.launcher_named')|trans({ '%name%': assistant_name }, 'messages', locale)
+            : (prefix ~ 'widget.launcher')|trans({}, 'messages', locale) }}</span></span>
     </button>
 
     <section id="site-assistant-panel" class="agent-widget__panel" data-site-assistant-target="panel" hidden

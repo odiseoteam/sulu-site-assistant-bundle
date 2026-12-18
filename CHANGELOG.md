@@ -50,6 +50,10 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- The launcher is a dark pill with the assistant's icon in a round badge (`--sa-launcher-*`), and
+  reads "Ask <name>" when the admin names the assistant (`widget.launcher_named`). It folds only
+  on a phone, while the visitor scrolls down, and opens again going back up or at rest. The nudge
+  shows once per visit, ten seconds into any page.
 - The Spanish texts use neutral tú instead of Rioplatense voseo, and no exclamation marks.
 - `present_handoff` shows the case `request_handoff` registered, instead of the contact routes of
   the configuration; `handoff.contact_page`, `handoff.email` and `handoff.booking_url` are gone:

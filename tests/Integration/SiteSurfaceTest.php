@@ -40,6 +40,7 @@ final class SiteSurfaceTest extends IntegrationTestCase
         self::assertStringContainsString('Hi from Example', $html);
         self::assertStringContainsString('What do you build?', $html);
         self::assertStringContainsString('aria-label="Odi"', $html);
+        self::assertStringContainsString('Ask Odi', $html, 'the launcher names the assistant');
     }
 
     public function testAWebspaceTurnedOffHasNoWidgetAndNoAgent(): void

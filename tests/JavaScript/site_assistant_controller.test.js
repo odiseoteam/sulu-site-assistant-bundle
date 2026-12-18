@@ -240,16 +240,79 @@ describe('site assistant widget', () => {
     expect(document.querySelector('[data-site-assistant-target="welcome"]')).toBeNull();
   });
 
-  it('folds the launcher after a while and shows the nudge once', async () => {
-    vi.useFakeTimers();
-    await mount();
-    vi.advanceTimersByTime(8000);
+  const scrollTo = (y) => {
+    Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+    window.dispatchEvent(new Event('scroll'));
+  };
+  const onPhone = (phone) => {
+    window.matchMedia = (query) => ({ matches: phone && query.includes('max-width'), media: query });
+  };
+  const launcher = () => document.querySelector('[data-site-assistant-target="launcher"]');
 
-    expect(document.querySelector('[data-site-assistant-target="launcher"]').classList.contains('is-folded')).toBe(true);
-    expect(document.querySelector('[data-site-assistant-target="nudge"]').hidden).toBe(false);
+  it('keeps the launcher a pill on a desktop, however far the reader scrolls', async () => {
+    onPhone(false);
+    await mount();
+
+    scrollTo(200);
+    scrollTo(400);
+    expect(launcher().classList.contains('is-folded')).toBe(false);
+    scrollTo(0);
+    delete window.matchMedia;
+  });
+
+  it('folds the launcher on a phone while the reader scrolls down, and opens it going back up', async () => {
+    onPhone(true);
+    await mount();
+
+    // The browser restoring the position is no reader.
+    scrollTo(5000);
+    scrollTo(5060);
+    expect(launcher().classList.contains('is-folded')).toBe(false);
+    scrollTo(5120);
+    expect(launcher().classList.contains('is-folded')).toBe(true);
+
+    // A small move back up is still reading; a real one opens it.
+    scrollTo(5090);
+    expect(launcher().classList.contains('is-folded')).toBe(true);
+    scrollTo(5040);
+    expect(launcher().classList.contains('is-folded')).toBe(false);
+    scrollTo(0);
+    delete window.matchMedia;
+  });
+
+  it('opens the folded launcher once the reader stops scrolling', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onPhone(true);
+    await mount();
+
+    scrollTo(60);
+    scrollTo(120);
+    expect(launcher().classList.contains('is-folded')).toBe(true);
+    vi.advanceTimersByTime(1500);
+    expect(launcher().classList.contains('is-folded')).toBe(false);
+    vi.useRealTimers();
+    scrollTo(0);
+    delete window.matchMedia;
+  });
+
+  it('shows the nudge a while into any page, until its X closes it for the visit', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await mount();
+    const nudge = () => document.querySelector('[data-site-assistant-target="nudge"]');
+
+    vi.advanceTimersByTime(9000);
+    expect(nudge().hidden).toBe(true);
+    vi.advanceTimersByTime(1000);
+    expect(nudge().hidden).toBe(false);
 
     controller().dismissNudge();
+    expect(nudge().hidden).toBe(true);
     expect(sessionStorage.getItem('site_assistant.nudge_dismissed')).toBe('1');
+
+    // The next page of the visit leaves it closed.
+    await mount();
+    vi.advanceTimersByTime(10000);
+    expect(nudge().hidden).toBe(true);
     vi.useRealTimers();
   });
 

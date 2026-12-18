@@ -1,6 +1,7 @@
 odiseo_sulu_site_assistant:
     widget:
         launcher: 'Ask us'
+        launcher_named: 'Ask %name%'
         dialog_label: 'Site assistant'
         close: 'Close'
         expand: 'Expand'

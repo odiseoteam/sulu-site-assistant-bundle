@@ -1,6 +1,7 @@
 odiseo_sulu_site_assistant:
     widget:
         launcher: 'Consúltanos'
+        launcher_named: 'Pregúntale a %name%'
         dialog_label: 'Asistente del sitio'
         close: 'Cerrar'
         expand: 'Ampliar'
