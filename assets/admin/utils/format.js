@@ -5,6 +5,18 @@ export function formatDate(value: ?string): ?string {
     return value ? new Date(value).toLocaleString() : null;
 }
 
+export function formatDay(value: string): string {
+    return new Date(value).toLocaleDateString(undefined, {day: 'numeric', month: 'long', weekday: 'long', year: 'numeric'});
+}
+
+export function formatTime(value: string): string {
+    return new Date(value).toLocaleTimeString(undefined, {hour: '2-digit', minute: '2-digit'});
+}
+
+export function formatNumber(value: number): string {
+    return value.toLocaleString();
+}
+
 export function formatUsd(value: number, digits: number = 2): string {
     return `US$ ${value.toFixed(digits)}`;
 }

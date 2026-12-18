@@ -6,17 +6,19 @@ namespace Odiseo\SuluSiteAssistantBundle\Conversation;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Odiseo\AiConversationalAgentBundle\Support\Scalar;
+use Odiseo\SuluSiteAssistantBundle\Content\ContentDocument;
 use Odiseo\SuluSiteAssistantBundle\Content\ContentIndexInterface;
 use Odiseo\SuluSiteAssistantBundle\Entity\ConversationInterface;
 use Odiseo\SuluSiteAssistantBundle\Entity\MessageInterface;
+use Odiseo\SuluSiteAssistantBundle\Site\PageUrlResolver;
 
 /**
  * A conversation as the admin reads it: the visitor's messages, the assistant's replies and what
  * it looked up or showed on the way, with the pages each card named. Tool results stay out; the
  * model's inputs are enough to follow it.
  *
- * @phpstan-type Page array{content_id: string, title: ?string, note: ?string}
- * @phpstan-type Tool array{name: string, query: ?string, title: ?string, summary: ?string, topic: ?string, pages: list<Page>}
+ * @phpstan-type Page array{content_id: string, title: ?string, note: ?string, url: ?string, type: ?string}
+ * @phpstan-type Tool array{name: string, query: ?string, title: ?string, summary: ?string, topic: ?string, path: ?string, pages: list<Page>}
  * @phpstan-type Entry array{role: string, text: ?string, tools: list<Tool>, createdAt: string}
  */
 final class Transcript
@@ -39,14 +41,19 @@ final class Transcript
         'present_comparison' => ['entries', 'best_for'],
     ];
 
-    /** @var array<string, ?string> */
-    private array $titles = [];
+    /** @var array<string, ?ContentDocument> */
+    private array $documents = [];
 
-    /** @param class-string<MessageInterface> $messageClass */
+    /**
+     * @param class-string<MessageInterface> $messageClass
+     * @param array<string, list<string>> $contentTypes type name => template keys
+     */
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly string $messageClass,
         private readonly ?ContentIndexInterface $index = null,
+        private readonly array $contentTypes = [],
+        private readonly ?PageUrlResolver $urls = null,
     ) {
     }
 
@@ -93,6 +100,7 @@ final class Transcript
                 'title' => Scalar::nullableString($input['title'] ?? null),
                 'summary' => Scalar::nullableString($input['summary'] ?? null),
                 'topic' => Scalar::nullableString($input['topic'] ?? null),
+                'path' => Scalar::nullableString($input['path'] ?? null),
                 'pages' => $this->pages($name, $input),
             ];
         }
@@ -123,23 +131,42 @@ final class Transcript
         foreach ($rows as [$id, $note]) {
             $id = \trim($id);
             if ('' !== $id) {
-                $pages[] = ['content_id' => $id, 'title' => $this->title($id), 'note' => $note];
+                $document = $this->document($id);
+                $pages[] = [
+                    'content_id' => $id,
+                    'title' => $document?->title,
+                    'note' => $note,
+                    'url' => null === $document ? null : ($this->urls?->path($document->url, $document->locale, $document->webspaces[0] ?? null) ?? $document->url),
+                    'type' => null === $document ? null : $this->typeOf($document->templateKey),
+                ];
             }
         }
 
         return $pages;
     }
 
-    private function title(string $id): ?string
+    private function typeOf(string $templateKey): string
     {
-        if (!\array_key_exists($id, $this->titles)) {
-            try {
-                $this->titles[$id] = $this->index?->get($id)?->title;
-            } catch (\Throwable) {
-                $this->titles[$id] = null;
+        foreach ($this->contentTypes as $type => $templates) {
+            if (\in_array($templateKey, $templates, true)) {
+                return $type;
             }
         }
 
-        return $this->titles[$id];
+        return $templateKey;
+    }
+
+    /** The page as indexed now; null once it is gone or the index cannot be read. */
+    private function document(string $id): ?ContentDocument
+    {
+        if (!\array_key_exists($id, $this->documents)) {
+            try {
+                $this->documents[$id] = $this->index?->get($id);
+            } catch (\Throwable) {
+                $this->documents[$id] = null;
+            }
+        }
+
+        return $this->documents[$id];
     }
 }

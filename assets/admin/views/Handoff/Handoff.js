@@ -7,15 +7,21 @@ import {Loader} from 'sulu-admin-bundle/components';
 import {Requester, resourceRouteRegistry} from 'sulu-admin-bundle/services';
 import {translate} from 'sulu-admin-bundle/utils';
 import type {ViewProps} from 'sulu-admin-bundle/containers';
+import {Card, CardAction, Empty, Fact, Facts, StateBadge} from '../../components/Card';
+import PagePath from '../../components/PagePath';
+import Transcript from '../../components/Transcript';
+import layout from '../../components/detail.scss';
 import {formatDate, label} from '../../utils/format';
 import styles from './handoff.scss';
 
 const RESOURCE_KEY = 'site_assistant_handoffs';
+const CONVERSATION_KEY = 'site_assistant_conversations';
 
 // One case handed to the team: what the visitor needs, how to reach them, and moving it along.
 @observer
 class Handoff extends React.Component<ViewProps> {
     @observable handoff: ?Object = undefined;
+    @observable conversation: ?Object = undefined;
     @observable failed: boolean = false;
     @observable saving: ?string = undefined;
     @observable error: ?string = undefined;
@@ -25,10 +31,23 @@ class Handoff extends React.Component<ViewProps> {
         Requester.get(this.url())
             .then(action((handoff) => {
                 this.handoff = handoff;
+                this.loadConversation(handoff.conversationId);
             }))
             .catch(action(() => {
                 this.failed = true;
             }));
+    }
+
+    // The transcript, for whoever may read conversations; without that permission it stays out.
+    loadConversation(id: ?number) {
+        if (!id || !this.props.router.route.options.conversationView) {
+            return;
+        }
+        Requester.get(resourceRouteRegistry.getUrl('detail', CONVERSATION_KEY, {id}))
+            .then(action((conversation) => {
+                this.conversation = conversation;
+            }))
+            .catch(() => {});
     }
 
     url(parameters: Object = {}): string {
@@ -61,76 +80,110 @@ class Handoff extends React.Component<ViewProps> {
     };
 
     render() {
-        const {handoff, failed} = this;
+        const {conversation, handoff, failed} = this;
         const {router} = this.props;
 
         if (failed) {
-            return <p className={styles.empty}>{translate('sulu_admin.unexpected_error')}</p>;
+            return <Empty>{translate('sulu_admin.unexpected_error')}</Empty>;
         }
         if (!handoff) {
             return <Loader />;
         }
 
+        const canReadConversation = !!router.route.options.conversationView;
+        const hasContact = handoff.contactName || handoff.contactEmail || handoff.contactPhone;
+
         return (
-            <div className={styles.handoff}>
-                <h1 className={styles.title}>
-                    {translate('odiseo_site_assistant.case')} <code>{handoff.reference}</code>
-                    <span className={`${styles.state} ${styles[`state_${handoff.state}`] || ""}`}>{label('handoff_state', handoff.state)}</span>
-                </h1>
-
-                <dl className={styles.facts}>
-                    <Fact label={translate('odiseo_site_assistant.topic')} value={label('handoff_topic', handoff.topic)} />
-                    <Fact label={translate('odiseo_site_assistant.path')} value={handoff.path ? label('handoff_path', handoff.path) : translate('odiseo_site_assistant.no_path')} />
-                    <Fact label={translate('odiseo_site_assistant.created')} value={formatDate(handoff.createdAt)} />
-                    <Fact label={translate('odiseo_site_assistant.last_activity')} value={formatDate(handoff.updatedAt)} />
-                    <Fact label={translate('odiseo_site_assistant.notified')} value={formatDate(handoff.notifiedAt)} />
-                    <Fact label={translate('odiseo_site_assistant.webspace')} value={handoff.webspaceKey} />
-                    <Fact label={translate('odiseo_site_assistant.language')} value={handoff.locale} />
-                    <Fact label={translate('odiseo_site_assistant.last_page')} value={handoff.page} />
-                </dl>
-
-                <h2 className={styles.heading}>{translate('odiseo_site_assistant.summary')}</h2>
-                <p className={styles.summary}>{handoff.summary}</p>
-
-                <h2 className={styles.heading}>{translate('odiseo_site_assistant.contact')}</h2>
-                {!handoff.contactName && !handoff.contactEmail && !handoff.contactPhone
-                    ? <p className={styles.empty}>{translate('odiseo_site_assistant.no_contact')}</p>
-                    : (
-                        <dl className={styles.facts}>
-                            <Fact label={translate('odiseo_site_assistant.contact_name')} value={handoff.contactName} />
-                            <Fact
-                                href={handoff.contactEmail ? `mailto:${handoff.contactEmail}?subject=${encodeURIComponent(handoff.reference)}` : undefined}
-                                label={translate('odiseo_site_assistant.contact_email')}
-                                value={handoff.contactEmail}
-                            />
-                            <Fact
-                                href={handoff.contactPhone ? `tel:${handoff.contactPhone.replace(/[^\d+]/g, '')}` : undefined}
-                                label={translate('odiseo_site_assistant.contact_phone')}
-                                value={handoff.contactPhone}
-                            />
-                        </dl>
-                    )
-                }
-
-                {handoff.conversationId && router.route.options.conversationView &&
-                    <p>
-                        <button className={styles.link} onClick={this.openConversation} type="button">
-                            {translate('odiseo_site_assistant.open_conversation')}
-                        </button>
+            <div className={layout.page}>
+                <header className={layout.header}>
+                    <p className={layout.eyebrow}>{translate('odiseo_site_assistant.case')}</p>
+                    <h1 className={layout.title}>
+                        <span className={styles.reference}>{handoff.reference}</span>
+                        <StateBadge state={handoff.state}>{label('handoff_state', handoff.state)}</StateBadge>
+                    </h1>
+                    <p className={layout.subtitle}>
+                        <span>{label('handoff_topic', handoff.topic)}</span>
+                        <span>{formatDate(handoff.createdAt)}</span>
+                        {handoff.page && <PagePath path={handoff.page} />}
                     </p>
-                }
+                </header>
+
+                <div className={layout.columns}>
+                    <div className={layout.main}>
+                        <Card title={translate('odiseo_site_assistant.summary')}>
+                            <p className={layout.text}>{handoff.summary}</p>
+                        </Card>
+
+                        {canReadConversation &&
+                            <Card
+                                action={handoff.conversationId &&
+                                    <CardAction onClick={this.openConversation}>
+                                        {translate('odiseo_site_assistant.open_conversation')}
+                                    </CardAction>
+                                }
+                                flush={true}
+                                title={translate('odiseo_site_assistant.transcript')}
+                            >
+                                {!handoff.conversationId
+                                    ? <div className={styles.padded}><Empty>{translate('odiseo_site_assistant.no_conversation')}</Empty></div>
+                                    : conversation
+                                        ? <Transcript entries={conversation.transcript} />
+                                        : <div className={styles.padded}><Loader /></div>
+                                }
+                            </Card>
+                        }
+                    </div>
+
+                    <aside className={layout.aside}>
+                        <Card title={translate('odiseo_site_assistant.contact')}>
+                            {!hasContact
+                                ? <Empty>{translate('odiseo_site_assistant.no_contact')}</Empty>
+                                : (
+                                    <Facts>
+                                        <Fact label={translate('odiseo_site_assistant.contact_name')}>{handoff.contactName}</Fact>
+                                        <Fact label={translate('odiseo_site_assistant.contact_email')}>
+                                            {handoff.contactEmail &&
+                                                <a href={`mailto:${handoff.contactEmail}?subject=${encodeURIComponent(handoff.reference)}`}>
+                                                    {handoff.contactEmail}
+                                                </a>
+                                            }
+                                        </Fact>
+                                        <Fact label={translate('odiseo_site_assistant.contact_phone')}>
+                                            {handoff.contactPhone &&
+                                                <a href={`tel:${handoff.contactPhone.replace(/[^\d+]/g, '')}`}>{handoff.contactPhone}</a>
+                                            }
+                                        </Fact>
+                                    </Facts>
+                                )
+                            }
+                        </Card>
+
+                        <Card title={translate('odiseo_site_assistant.case_status')}>
+                            <Facts>
+                                <Fact label={translate('odiseo_site_assistant.topic')}>{label('handoff_topic', handoff.topic)}</Fact>
+                                <Fact label={translate('odiseo_site_assistant.path')}>
+                                    {handoff.path ? label('handoff_path', handoff.path) : translate('odiseo_site_assistant.no_path')}
+                                </Fact>
+                                <Fact label={translate('odiseo_site_assistant.notified')}>{formatDate(handoff.notifiedAt)}</Fact>
+                                <Fact label={translate('odiseo_site_assistant.created')}>{formatDate(handoff.createdAt)}</Fact>
+                                <Fact label={translate('odiseo_site_assistant.last_activity')}>{formatDate(handoff.updatedAt)}</Fact>
+                            </Facts>
+                        </Card>
+
+                        <Card title={translate('odiseo_site_assistant.came_from')}>
+                            <Facts>
+                                <Fact label={translate('odiseo_site_assistant.last_page')}>
+                                    {handoff.page && <PagePath path={handoff.page} />}
+                                </Fact>
+                                <Fact label={translate('odiseo_site_assistant.language')}>{handoff.locale}</Fact>
+                                <Fact label={translate('odiseo_site_assistant.webspace')}>{handoff.webspaceKey}</Fact>
+                            </Facts>
+                        </Card>
+                    </aside>
+                </div>
             </div>
         );
     }
-}
-
-function Fact({label: name, value, href}: {href?: string, label: string, value: ?string}) {
-    return (
-        <div className={styles.fact}>
-            <dt>{name}</dt>
-            <dd>{value ? (href ? <a href={href}>{value}</a> : value) : '—'}</dd>
-        </div>
-    );
 }
 
 const ACTION_ICONS = {take: 'su-user', resolve: 'su-check', reopen: 'su-sync'};

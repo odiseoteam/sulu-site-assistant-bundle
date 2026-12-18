@@ -36,7 +36,7 @@ odiseo_sulu_site_assistant:
             title: 'We passed this on to the team'
             choose: 'How would you like to go on?'
             reference: 'Reference'
-            message: 'Hi! My reference is %reference%.'
+            message: 'Hi, my reference is %reference%.'
             leave_contact: 'Leave an email or a phone number in the chat and the team will reach out.'
             team_open: 'The team will get in touch during working hours.'
             team_closed: 'We are closed now: the team will get in touch on the next working day.'

@@ -1,6 +1,6 @@
 odiseo_sulu_site_assistant:
     widget:
-        launcher: 'Consultanos'
+        launcher: 'Consúltanos'
         dialog_label: 'Asistente del sitio'
         close: 'Cerrar'
         expand: 'Ampliar'
@@ -10,13 +10,13 @@ odiseo_sulu_site_assistant:
         jump: 'Ir al último mensaje'
         welcome:
             title: '¿En qué te podemos ayudar?'
-            body: 'Preguntá sobre lo que hacemos, cómo trabajamos o cualquier cosa del sitio. Las respuestas salen de nuestras propias páginas.'
+            body: 'Pregunta sobre lo que hacemos, cómo trabajamos o cualquier cosa del sitio. Las respuestas salen de nuestras propias páginas.'
         nudge:
-            text: '¿Dudas? Consultanos acá.'
+            text: '¿Dudas? Consúltanos aquí.'
             close: 'Descartar'
         input:
             label: 'Tu mensaje'
-            placeholder: 'Escribí tu consulta'
+            placeholder: 'Escribe tu consulta'
             placeholder_busy: 'Pensando…'
         status:
             thinking: 'Pensando'
@@ -34,44 +34,44 @@ odiseo_sulu_site_assistant:
             compared_on: 'Comparado en'
         handoff:
             title: 'Se lo pasamos al equipo'
-            choose: '¿Cómo querés seguir?'
+            choose: '¿Cómo quieres seguir?'
             reference: 'Referencia'
-            message: '¡Hola! Mi referencia es %reference%.'
-            leave_contact: 'Dejá un email o un teléfono en el chat y el equipo te contacta.'
+            message: 'Hola, mi referencia es %reference%.'
+            leave_contact: 'Deja un email o un teléfono en el chat y el equipo te contacta.'
             team_open: 'El equipo te va a contactar en horario laboral.'
             team_closed: 'Ahora estamos cerrados: el equipo te va a contactar el próximo día hábil.'
             phone: 'Te vamos a llamar al %phone%.'
-            failed: 'No pudimos pasarlo ahora. Podés contactar al equipo acá:'
+            failed: 'No pudimos pasarlo ahora. Puedes contactar al equipo aquí:'
             path:
                 visitor_writes: 'Les escribo yo'
                 team_contact: 'Que me contacten'
             heading:
-                visitor_writes: 'Escribinos con tu referencia'
+                visitor_writes: 'Escríbenos con tu referencia'
                 team_contact: 'El equipo te va a contactar'
             text:
-                visitor_writes: 'El equipo ve tu caso apenas escribís, con la referencia ya en el mensaje.'
+                visitor_writes: 'El equipo ve tu caso en cuanto escribes, con la referencia ya en el mensaje.'
     tool:
         search_content: 'Buscando en el sitio…'
         get_content: 'Leyendo la página…'
         search_knowledge: 'Revisando cómo trabajamos…'
         request_handoff: 'Pasándoselo al equipo…'
-        recall_memories: 'Recordando lo que me contaste…'
+        recall_memories: 'Recordando lo que nos contaste…'
         save_memory: 'Guardándolo para la próxima…'
         load_skill: 'Pensándolo…'
         presenting: 'Preparando la respuesta…'
     error:
         closed:
-            text: 'Igual podés contactar al equipo directamente:'
+            text: 'Igual puedes contactar al equipo directamente:'
         js:
-            connection_lost: 'Se perdió la conexión. Probá de nuevo.'
+            connection_lost: 'Se perdió la conexión. Prueba de nuevo.'
             unavailable: 'El asistente no está disponible en este momento.'
             unanswered: 'Esta consulta no se respondió.'
         http:
-            too_many_sessions: 'Demasiadas conversaciones desde esta conexión. Probá más tarde.'
-            too_many_messages: 'Demasiados mensajes en poco tiempo. Probá de nuevo en un rato.'
+            too_many_sessions: 'Demasiadas conversaciones desde esta conexión. Prueba más tarde.'
+            too_many_messages: 'Demasiados mensajes en poco tiempo. Prueba de nuevo en un rato.'
             empty_message: 'El mensaje está vacío.'
             not_configured: 'El asistente todavía no está configurado.'
-            turn_failed: 'Algo falló de nuestro lado. Probá de nuevo en un momento.'
+            turn_failed: 'Algo falló de nuestro lado. Prueba de nuevo en un momento.'
             budget_exceeded: 'El asistente llegó a su límite por ahora.'
             not_found: 'El asistente no está disponible en este momento.'
         limit:
@@ -93,4 +93,4 @@ odiseo_sulu_site_assistant:
             language: 'Idioma'
             summary: 'Lo que necesita el visitante'
             open: 'Abrir el caso en el admin'
-            footer: 'Respondé este email para contestarle al visitante directamente.'
+            footer: 'Responde este email para contestarle al visitante directamente.'

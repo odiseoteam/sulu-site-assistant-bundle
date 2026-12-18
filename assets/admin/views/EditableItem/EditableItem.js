@@ -9,6 +9,9 @@ import TextArea from 'sulu-admin-bundle/components/TextArea';
 import {Requester, resourceRouteRegistry} from 'sulu-admin-bundle/services';
 import {translate} from 'sulu-admin-bundle/utils';
 import type {ViewProps} from 'sulu-admin-bundle/containers';
+import {Badge, Card, CardAction, Empty, Fact, Facts} from '../../components/Card';
+import MarkdownEditor from '../../components/MarkdownEditor';
+import layout from '../../components/detail.scss';
 import {formatDate} from '../../utils/format';
 import styles from './editableItem.scss';
 
@@ -142,68 +145,116 @@ class EditableItem extends React.Component<ViewProps> {
         const canEdit = this.isNew ? this.props.router.route.options.canAdd : this.props.router.route.options.canEdit;
 
         if (failed) {
-            return <p className={styles.empty}>{translate('sulu_admin.unexpected_error')}</p>;
+            return <Empty>{translate('sulu_admin.unexpected_error')}</Empty>;
         }
         if (!item) {
             return <Loader />;
         }
 
+        const isRule = this.resourceKey === 'site_assistant_rules';
+        const enabled = this.data.enabled !== false;
+
         return (
-            <div className={styles.item}>
-                <h1 className={styles.title}>
-                    {this.isNew ? translate('odiseo_site_assistant.new_item') : item.title}
-                </h1>
-
-                {!this.isNew &&
-                    <p className={styles.meta}>
-                        <span className={styles.badge}>{translate(`odiseo_site_assistant.origin.${item.origin}`)}</span>
-                        {' '}
-                        {item.version > 0
-                            ? translate('odiseo_site_assistant.version_in_use', {number: item.version})
-                            : translate('odiseo_site_assistant.never_published')}
-                        {item.draft &&
-                            <span className={styles.draft}>
-                                {' · '}
-                                {translate('odiseo_site_assistant.draft_by', {
-                                    author: item.draft.author || '—',
-                                    date: formatDate(item.draft.at) || '',
-                                })}
-                            </span>
-                        }
+            <div className={layout.page}>
+                <header className={layout.header}>
+                    <p className={layout.eyebrow}>
+                        {translate(isRule ? 'odiseo_site_assistant.rule' : 'odiseo_site_assistant.document')}
                     </p>
-                }
-
-                <Form>
-                    {this.isNew &&
-                        <Form.Field
-                            description={translate('odiseo_site_assistant.code_info')}
-                            label={translate('odiseo_site_assistant.code')}
-                            required={true}
-                        >
-                            <Input disabled={!canEdit} onChange={action((value) => { this.code = value || ''; })} value={this.code} />
-                        </Form.Field>
+                    <h1 className={layout.title}>
+                        {this.isNew ? translate('odiseo_site_assistant.new_item') : item.title}
+                    </h1>
+                    {!this.isNew &&
+                        <p className={styles.badges}>
+                            <Badge tone={enabled ? 'success' : 'neutral'}>
+                                {translate(enabled ? 'odiseo_site_assistant.enabled_label' : 'odiseo_site_assistant.memory.off')}
+                            </Badge>
+                            <Badge tone="info">{translate(`odiseo_site_assistant.origin.${item.origin}`)}</Badge>
+                            {item.draft && <Badge tone="warning">{translate('odiseo_site_assistant.draft')}</Badge>}
+                        </p>
                     }
-                    {item.fields.map((field) => (
-                        <Form.Field
-                            description={field.name === 'when' ? translate('odiseo_site_assistant.when_info') : undefined}
-                            key={field.name}
-                            label={translate(field.label)}
-                            required={!!field.required}
-                        >
-                            {this.renderField(field, !canEdit)}
-                        </Form.Field>
-                    ))}
-                    <Form.Field
-                        description={translate('odiseo_site_assistant.note_info')}
-                        label={translate('odiseo_site_assistant.note')}
-                    >
-                        <Input disabled={!canEdit} onChange={action((value) => { this.note = value || ''; })} value={this.note} />
-                    </Form.Field>
-                </Form>
+                </header>
 
-                {this.compared && this.renderComparison(this.compared)}
+                <div className={this.isNew ? layout.single : layout.columns}>
+                    <div className={layout.main}>
+                        {!this.isNew && item.draft &&
+                            <div className={styles.notice}>
+                                <span>
+                                    {translate('odiseo_site_assistant.draft_pending', {
+                                        author: item.draft.author || '—',
+                                        date: formatDate(item.draft.at) || '',
+                                    })}
+                                </span>
+                                {canEdit &&
+                                    <CardAction onClick={() => this.change_version('discard')}>
+                                        {translate('odiseo_site_assistant.discard_draft')}
+                                    </CardAction>
+                                }
+                            </div>
+                        }
 
-                {!this.isNew && item.history.length > 0 && this.renderHistory(item, canEdit)}
+                        {this.compared && this.renderComparison(this.compared)}
+
+                        <Card title={translate('odiseo_site_assistant.content')}>
+                            <Form>
+                                {this.isNew &&
+                                    <Form.Field
+                                        description={translate('odiseo_site_assistant.code_info')}
+                                        label={translate('odiseo_site_assistant.code')}
+                                        required={true}
+                                    >
+                                        <Input
+                                            disabled={!canEdit}
+                                            onChange={action((value) => { this.code = value || ''; })}
+                                            value={this.code}
+                                        />
+                                    </Form.Field>
+                                }
+                                {arrange(item.fields, this.data).map((field) => (
+                                    <Form.Field
+                                        colSpan={field.type === 'select' || field.type === 'toggle' ? 6 : 12}
+                                        description={field.name === 'when' ? translate('odiseo_site_assistant.when_info') : undefined}
+                                        key={field.name}
+                                        label={translate(field.label)}
+                                        required={!!field.required}
+                                    >
+                                        {this.renderField(field, !canEdit)}
+                                    </Form.Field>
+                                ))}
+                                <Form.Field
+                                    description={translate('odiseo_site_assistant.note_info')}
+                                    label={translate('odiseo_site_assistant.note')}
+                                >
+                                    <Input
+                                        disabled={!canEdit}
+                                        onChange={action((value) => { this.note = value || ''; })}
+                                        value={this.note}
+                                    />
+                                </Form.Field>
+                            </Form>
+                        </Card>
+                    </div>
+
+                    {!this.isNew &&
+                        <aside className={layout.aside}>
+                            <Card title={translate('odiseo_site_assistant.case_status')}>
+                                <Facts>
+                                    <Fact label={translate('odiseo_site_assistant.version')}>
+                                        {item.version > 0
+                                            ? translate('odiseo_site_assistant.version_in_use', {number: item.version})
+                                            : translate('odiseo_site_assistant.never_published')}
+                                    </Fact>
+                                    <Fact label={translate('odiseo_site_assistant.origin')}>
+                                        {translate(`odiseo_site_assistant.origin.${item.origin}`)}
+                                    </Fact>
+                                    <Fact label={translate('odiseo_site_assistant.last_change')}>
+                                        {lastChange(item.history)}
+                                    </Fact>
+                                </Facts>
+                            </Card>
+                            {item.history.length > 0 && this.renderHistory(item, canEdit)}
+                        </aside>
+                    }
+                </div>
             </div>
         );
     }
@@ -224,18 +275,27 @@ class EditableItem extends React.Component<ViewProps> {
                 );
             case 'toggle':
                 return (
-                    <Toggler checked={!!value} disabled={disabled} onChange={(checked) => this.change(field.name, checked)}>
-                        {translate('odiseo_site_assistant.enabled_label')}
-                    </Toggler>
+                    <div className={styles.toggle}>
+                        <Toggler checked={!!value} disabled={disabled} onChange={(checked) => this.change(field.name, checked)}>
+                            {translate('odiseo_site_assistant.enabled_label')}
+                        </Toggler>
+                    </div>
+                );
+            case 'markdown':
+                return (
+                    <MarkdownEditor
+                        disabled={disabled}
+                        onChange={(text) => this.change(field.name, text)}
+                        value={value || ''}
+                    />
                 );
             case 'textarea':
-            case 'markdown':
                 return (
                     <TextArea
                         disabled={disabled}
                         maxCharacters={field.max}
                         onChange={(text) => this.change(field.name, text || '')}
-                        rows={field.type === 'markdown' ? 16 : 5}
+                        rows={5}
                         value={value || ''}
                     />
                 );
@@ -255,72 +315,85 @@ class EditableItem extends React.Component<ViewProps> {
         const fields = this.item ? this.item.fields : [];
 
         return (
-            <section className={styles.comparison}>
-                <header className={styles.comparisonHead}>
-                    <h2 className={styles.heading}>
-                        {translate('odiseo_site_assistant.comparing', {number: version.number})}
-                    </h2>
-                    <button className={styles.link} onClick={this.closeComparison} type="button">
-                        {translate('sulu_admin.close')}
-                    </button>
-                </header>
+            <Card
+                action={<CardAction onClick={this.closeComparison}>{translate('sulu_admin.close')}</CardAction>}
+                title={translate('odiseo_site_assistant.comparing', {number: version.number})}
+            >
                 <p className={styles.hint}>{translate('odiseo_site_assistant.comparison_hint')}</p>
                 {fields.map((field) => (
                     <div className={styles.diff} key={field.name}>
-                        <strong>{translate(field.label)}</strong>
+                        <span className={styles.diffLabel}>{translate(field.label)}</span>
                         {/* Escaped on the server: only <del> and <ins> are markup. */}
                         <div className={styles.diffText} dangerouslySetInnerHTML={{__html: version.diff[field.name] || ''}} />
                     </div>
                 ))}
-            </section>
+            </Card>
         );
     }
 
     renderHistory(item: Object, canEdit: boolean) {
         return (
-            <section>
-                <h2 className={styles.heading}>{translate('odiseo_site_assistant.history')}</h2>
-                <table className={styles.history}>
-                    <thead>
-                        <tr>
-                            <th>{translate('odiseo_site_assistant.version')}</th>
-                            <th>{translate('odiseo_site_assistant.changed_by')}</th>
-                            <th>{translate('odiseo_site_assistant.last_change')}</th>
-                            <th>{translate('odiseo_site_assistant.note')}</th>
-                            <th />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {item.history.map((version) => (
-                            <tr className={version.number === item.version ? styles.current : undefined} key={version.number}>
-                                <td>
-                                    {version.number}
-                                    {version.isDefault && ` · ${translate('odiseo_site_assistant.configured')}`}
-                                </td>
-                                <td>{version.author || '—'}</td>
-                                <td>{formatDate(version.at) || translate('odiseo_site_assistant.configured')}</td>
-                                <td>{version.note || ''}</td>
-                                <td className={styles.actions}>
-                                    <button className={styles.link} onClick={() => this.compare(version.number)} type="button">
-                                        {translate('odiseo_site_assistant.compare')}
-                                    </button>
-                                    {canEdit && version.number !== item.version &&
-                                        <button
-                                            className={styles.link}
-                                            onClick={() => this.change_version('restore', version.number)}
-                                            type="button"
-                                        >
+            <Card flush={true} title={translate('odiseo_site_assistant.history')}>
+                <ol className={styles.history}>
+                    {item.history.map((version) => {
+                        const current = version.number === item.version;
+                        const compared = this.compared && this.compared.number === version.number;
+
+                        return (
+                            <li className={current ? styles.versionCurrent : styles.version} key={version.number}>
+                                <div className={layout.listRow}>
+                                    <span className={styles.versionNumber}>
+                                        {translate('odiseo_site_assistant.version_number', {number: version.number})}
+                                    </span>
+                                    <span className={styles.versionBadges}>
+                                        {current && <Badge tone="success">{translate('odiseo_site_assistant.in_use')}</Badge>}
+                                        {version.state === 'draft' && <Badge tone="warning">{translate('odiseo_site_assistant.draft')}</Badge>}
+                                    </span>
+                                </div>
+                                <span className={layout.secondary}>
+                                    {version.at
+                                        ? `${version.author || '—'} · ${formatDate(version.at) || ''}`
+                                        : translate('odiseo_site_assistant.configured')}
+                                </span>
+                                {version.note && <span className={styles.versionNote}>{version.note}</span>}
+                                <span className={styles.versionActions}>
+                                    <CardAction onClick={() => (compared ? this.closeComparison() : this.compare(version.number))}>
+                                        {translate(compared ? 'sulu_admin.close' : 'odiseo_site_assistant.compare')}
+                                    </CardAction>
+                                    {canEdit && !current &&
+                                        <CardAction onClick={() => this.change_version('restore', version.number)}>
                                             {translate('odiseo_site_assistant.copy_to_draft')}
-                                        </button>
+                                        </CardAction>
                                     }
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </section>
+                                </span>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </Card>
         );
     }
+}
+
+// The title first, then the short choices side by side, then the texts. A guide's "when" line is
+// shown only for guides, the one kind that uses it.
+function arrange(fields: Array<Object>, data: Object): Array<Object> {
+    const visible = fields.filter((field) => field.name !== 'when' || data.kind === 'guide' || data.when);
+    const short = visible.filter((field) => field.type === 'select' || field.type === 'toggle');
+    const long = visible.filter((field) => !short.includes(field));
+
+    return [...long.slice(0, 1), ...short, ...long.slice(1)];
+}
+
+// The newest dated change: who and when, or the configuration when nothing was edited here.
+function lastChange(history: Array<Object>): string {
+    const dated = history.filter((version) => version.at);
+    if (dated.length === 0) {
+        return translate('odiseo_site_assistant.configured');
+    }
+    const last = dated.reduce((newest, version) => (version.at > newest.at ? version : newest));
+
+    return `${last.author || '—'} · ${formatDate(last.at) || ''}`;
 }
 
 // The fields of a section with no item yet; the server's schema replaces them once one exists.

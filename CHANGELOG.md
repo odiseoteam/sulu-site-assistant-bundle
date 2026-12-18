@@ -22,6 +22,13 @@ All notable changes to this project are documented here. The format is based on
   by `hours`, `contact` and `locale`, the `visitor_writes` and `team_contact` paths, an email
   notice through Messenger, `HandoffEvent`s and the `handoff` eval key.
 - The handoff entity, listed and moved (take, resolve, reopen) in the admin.
+- Conversation and case details in the admin as a chat with the steps the assistant took, the
+  pages it showed (type, title and a link in the visitor's language) and its Markdown rendered,
+  with the facts, spend, cases and memory beside it; a case shows its conversation too.
+- Rule and document details in the admin with their state, a draft notice and the history as a
+  list beside the form.
+- A document's text edited in EasyMDE: heading, bold, italic, lists and link buttons, and a preview
+  or side by side drawn by the transcript's renderer.
 - Each webspace's settings in the admin: on or off, identity and voice, widget texts per
   language, models and effort, Anthropic and OpenAI keys stored encrypted, spend caps and memory.
 - Statistics by period and webspace: conversations, engaged, cases by topic, contact links
@@ -43,6 +50,7 @@ All notable changes to this project are documented here. The format is based on
 
 ### Changed
 
+- The Spanish texts use neutral tú instead of Rioplatense voseo, and no exclamation marks.
 - `present_handoff` shows the case `request_handoff` registered, instead of the contact routes of
   the configuration; `handoff.contact_page`, `handoff.email` and `handoff.booking_url` are gone:
   use `contact.links`.

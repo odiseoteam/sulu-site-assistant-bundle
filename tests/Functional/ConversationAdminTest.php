@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Odiseo\SuluSiteAssistantBundle\Tests\Functional;
 
+use CmsIg\Seal\EngineInterface;
+use Odiseo\SuluSiteAssistantBundle\Content\ContentDocument;
+use Odiseo\SuluSiteAssistantBundle\Content\Indexing\ContentReindexProvider;
 use Odiseo\SuluSiteAssistantBundle\Entity\Conversation;
 use Odiseo\SuluSiteAssistantBundle\Entity\Handoff;
 use Odiseo\SuluSiteAssistantBundle\Entity\Message;
@@ -57,6 +60,35 @@ final class ConversationAdminTest extends AdminTestCase
         self::assertIsArray($detail['transcript']);
         self::assertCount(3, $detail['transcript']);
         self::assertSame('marketplace', $detail['transcript'][1]['tools'][0]['query'] ?? null);
+    }
+
+    public function testAPageACardShowedComesWithItsTitleLinkAndType(): void
+    {
+        $engine = static::getContainer()->get('cmsig_seal.engine.default');
+        self::assertInstanceOf(EngineInterface::class, $engine);
+        if (!$engine->existIndex(ContentReindexProvider::INDEX)) {
+            $engine->createIndex(ContentReindexProvider::INDEX);
+        }
+        $page = new ContentDocument(ContentDocument::identifier('pages', 'p-1', 'en'), 'pages', 'p-1', 'en', ['example'], 'service', 'Marketplaces', 'We build them.', '/marketplaces', []);
+        $engine->saveDocument(ContentReindexProvider::INDEX, $page->toDocument());
+
+        try {
+            $conversation = $this->conversation('s-1', 'Marketplaces?', new \DateTimeImmutable());
+            $this->message($conversation, 0, 'assistant', 'This one.', ['role' => 'assistant', 'content' => [
+                ['type' => 'text', 'text' => 'This one.'],
+                ['type' => 'tool_use', 'id' => 'tu-1', 'name' => 'present_pages', 'input' => ['picks' => [['content_id' => $page->id, 'reason' => 'what you asked'], ['content_id' => 'pages__gone__en']]]],
+            ]]);
+            $this->entityManager()->flush();
+
+            $detail = $this->json('GET', '/admin/api/site-assistant/conversations/' . $conversation->getId() . '.json');
+
+            self::assertSame([
+                ['content_id' => $page->id, 'title' => 'Marketplaces', 'note' => 'what you asked', 'url' => '/en/marketplaces', 'type' => 'service'],
+                ['content_id' => 'pages__gone__en', 'title' => null, 'note' => null, 'url' => null, 'type' => null],
+            ], $detail['transcript'][0]['tools'][0]['pages'] ?? null);
+        } finally {
+            $engine->dropIndex(ContentReindexProvider::INDEX);
+        }
     }
 
     public function testDeletingAConversationKeepsItsCases(): void

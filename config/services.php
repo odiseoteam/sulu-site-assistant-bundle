@@ -282,7 +282,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         ->tag('monolog.logger', ['channel' => 'site_assistant']);
 
     $services->set($id . 'conversation.transcript', Transcript::class)
-        ->args([service('doctrine.orm.entity_manager'), param($id . 'model.message.class'), service($id . 'content.index')->nullOnInvalid()]);
+        ->args([service('doctrine.orm.entity_manager'), param($id . 'model.message.class'), service($id . 'content.index')->nullOnInvalid(), $content['types'], service($id . 'site.page_url_resolver')]);
 
     $services->set($id . 'conversation.initializer', ConversationInitializer::class)
         ->args([service($id . 'visitor.context')]);
