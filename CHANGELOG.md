@@ -8,7 +8,7 @@ All notable changes to this project are documented here. The format is based on
 
 ### Added
 
-- Requires `odiseoteam/ai-conversational-agent-bundle` 0.5: scope areas, runtime settings, API
+- Requires `odiseoteam/ai-conversational-agent-bundle` 0.5.2: scope areas, runtime settings, API
   keys per platform, chips in a card's own field, `retry`, tool input checks and skills that
   declare the tools they need.
 - Several webspaces: the widget names its page's webspace (`X-Agent-Webspace`), searches, cases,

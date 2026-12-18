@@ -25,7 +25,7 @@
         "doctrine/dbal": "^4.2",
         "doctrine/doctrine-bundle": "^2.13",
         "doctrine/orm": "^3.3",
-        "odiseoteam/ai-conversational-agent-bundle": "^0.5",
+        "odiseoteam/ai-conversational-agent-bundle": "^0.5.2",
         "psr/cache": "^3.0",
         "psr/log": "^3.0",
         "sulu/sulu": "^3.0",
