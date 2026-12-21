@@ -11,6 +11,5 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * referenced by service id and in the mappings the extension prepends.
  */
 return (new Configuration())
-    ->addPathToExclude(__DIR__ . '/tests/Application/var')
     ->ignoreErrors([ErrorType::SHADOW_DEPENDENCY])
     ->ignoreErrorsOnPackage('doctrine/doctrine-bundle', [ErrorType::UNUSED_DEPENDENCY]);

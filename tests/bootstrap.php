@@ -48,7 +48,12 @@ if (['unit'] !== \array_values(\array_unique($suites))) {
 
     $run(['command' => 'doctrine:database:create', '--if-not-exists' => true]);
     $run(['command' => 'doctrine:schema:drop', '--force' => true, '--full-database' => true]);
-    $run(['command' => 'doctrine:migrations:migrate', '--no-interaction' => true]);
+    // Only the bundle's own: Sulu 3.1 ships migrations too, and they alter a schema that already exists.
+    $run(['command' => 'doctrine:migrations:sync-metadata-storage', '--no-interaction' => true]);
+    $run(['command' => 'doctrine:migrations:execute', '--up' => true, '--no-interaction' => true, 'versions' => \array_map(
+        static fn (string $file): string => 'Odiseo\\SuluSiteAssistantBundle\\Migrations\\' . \basename($file, '.php'),
+        \glob(\dirname(__DIR__) . '/src/Migrations/Version*.php') ?: [],
+    )]);
     $pending = $run(['command' => 'doctrine:schema:update', '--dump-sql' => true]);
     if (\str_contains($pending, 'odiseo_site_assistant')) {
         throw new RuntimeException("The migrations do not match the mapping:\n" . $pending);

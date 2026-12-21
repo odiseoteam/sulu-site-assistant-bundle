@@ -19,7 +19,8 @@ class Kernel extends SuluTestKernel
 {
     public function registerBundles(): iterable
     {
-        yield from parent::registerBundles();
+        $bundles = [...parent::registerBundles()];
+        yield from $bundles;
         yield new SuluSnippetBundle();
         yield new SuluArticleBundle();
         yield new AiBundle();
@@ -27,7 +28,10 @@ class Kernel extends SuluTestKernel
         yield new OdiseoSuluSiteAssistantBundle();
 
         // A site's website runs its own firewall; Symfony AI's attribute listener needs it.
-        if (self::CONTEXT_WEBSITE === $this->getContext()) {
+        // Sulu 3.1 already registers it there.
+        if (self::CONTEXT_WEBSITE === $this->getContext()
+            && [] === \array_filter($bundles, static fn (object $bundle): bool => $bundle instanceof SecurityBundle)
+        ) {
             yield new SecurityBundle();
         }
 
