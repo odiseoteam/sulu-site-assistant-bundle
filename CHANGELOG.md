@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Added
 
 - Requires `odiseoteam/ai-conversational-agent-bundle` 0.5.2: scope areas, runtime settings, API
