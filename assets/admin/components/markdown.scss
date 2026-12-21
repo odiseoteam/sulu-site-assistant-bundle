@@ -1,0 +1,46 @@
+.markdown {
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+
+    p,
+    ul,
+    ol,
+    blockquote {
+        margin: 0 0 8px;
+    }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+
+    ul,
+    ol {
+        padding-left: 20px;
+    }
+
+    li + li {
+        margin-top: 2px;
+    }
+
+    code {
+        padding: 1px 4px;
+        border-radius: 3px;
+        background: rgba(0, 0, 0, 0.06);
+        font-size: 12px;
+    }
+
+    blockquote {
+        padding-left: 10px;
+        border-left: 3px solid #d5dbe0;
+        color: #555;
+    }
+
+    a {
+        color: #0b6ab8;
+    }
+}
+
+.heading {
+    font-weight: 700;
+}

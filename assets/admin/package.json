@@ -1,10 +1,14 @@
 {
     "name": "sulu-site-assistant-bundle",
-    "description": "Admin views of the Sulu site assistant: conversation transcript and statistics.",
+    "description": "Admin views of the Sulu site assistant: statistics, conversations, handoffs, rules and knowledge with versions.",
     "license": "MIT",
     "main": "index.js",
+    "dependencies": {
+        "easymde": "^2.21.0"
+    },
     "peerDependencies": {
         "react": "^16.2.0 || ^17.0.0",
+        "react-dom": "^16.2.0 || ^17.0.0",
         "sulu-admin-bundle": "*"
     }
 }

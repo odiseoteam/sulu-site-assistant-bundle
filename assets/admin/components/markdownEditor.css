@@ -1,0 +1,51 @@
+/* EasyMDE over the Sulu admin: its borders, its font and headings close to the preview's. */
+.odiseo-site-assistant-md .EasyMDEContainer .editor-toolbar {
+    padding: 4px 6px;
+    border-color: #ccc;
+    border-radius: 4px 4px 0 0;
+    background: #fafbfc;
+    opacity: 1;
+}
+
+.odiseo-site-assistant-md .EasyMDEContainer .editor-toolbar button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 30px;
+    color: #4a545e;
+}
+
+.odiseo-site-assistant-md .EasyMDEContainer .editor-toolbar button.active,
+.odiseo-site-assistant-md .EasyMDEContainer .editor-toolbar button:hover {
+    border-color: #d5dbe0;
+    background: #eef1f4;
+    color: #112a46;
+}
+
+.odiseo-site-assistant-md .EasyMDEContainer .editor-toolbar i.separator {
+    border-left-color: #d5dbe0;
+    border-right: 0;
+}
+
+.odiseo-site-assistant-md .EasyMDEContainer .CodeMirror,
+.odiseo-site-assistant-md .EasyMDEContainer .editor-preview-side {
+    border-color: #ccc;
+    border-radius: 0 0 4px 4px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #222;
+}
+
+.odiseo-site-assistant-md .EasyMDEContainer .editor-preview,
+.odiseo-site-assistant-md .EasyMDEContainer .editor-preview-side {
+    padding: 14px 16px;
+    background: #fff;
+}
+
+.odiseo-site-assistant-md .cm-s-easymde .cm-header-1 { font-size: 20px; }
+.odiseo-site-assistant-md .cm-s-easymde .cm-header-2 { font-size: 17px; }
+.odiseo-site-assistant-md .cm-s-easymde .cm-header-3 { font-size: 15px; }
+.odiseo-site-assistant-md .cm-s-easymde .cm-header-4,
+.odiseo-site-assistant-md .cm-s-easymde .cm-header-5,
+.odiseo-site-assistant-md .cm-s-easymde .cm-header-6 { font-size: 13px; }

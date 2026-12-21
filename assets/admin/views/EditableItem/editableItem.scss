@@ -1,0 +1,118 @@
+$border: #e2e6ea;
+$muted: #8a939c;
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+}
+
+.notice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border: 1px solid #f3d58a;
+    border-left: 4px solid #f0b429;
+    border-radius: 6px;
+    background: #fffaeb;
+    font-size: 13px;
+    color: #6b4a00;
+}
+
+.toggle {
+    display: flex;
+    align-items: center;
+    min-height: 30px;
+}
+
+.hint {
+    margin: 0 0 14px;
+    font-size: 12px;
+    color: $muted;
+}
+
+.diff {
+    margin: 0 0 14px;
+
+    &:last-child {
+        margin-bottom: 0;
+    }
+}
+
+.diffLabel {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $muted;
+}
+
+.diffText {
+    margin-top: 4px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    background: #f7f9fa;
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+
+    del {
+        background: #fde8e8;
+        color: #a12222;
+    }
+
+    ins {
+        background: #e3f5e8;
+        color: #1d6b34;
+        text-decoration: none;
+    }
+}
+
+.history {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li + li {
+        border-top: 1px solid #eef0f2;
+    }
+}
+
+.version,
+.versionCurrent {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 20px;
+}
+
+.versionCurrent {
+    box-shadow: inset 3px 0 0 #52b6ca;
+}
+
+.versionNumber {
+    font-size: 13px;
+    font-weight: 700;
+    color: #112a46;
+}
+
+.versionBadges {
+    display: flex;
+    gap: 4px;
+}
+
+.versionNote {
+    font-size: 12px;
+    font-style: italic;
+    color: #5c6670;
+}
+
+.versionActions {
+    display: flex;
+    gap: 14px;
+    margin-top: 2px;
+}
